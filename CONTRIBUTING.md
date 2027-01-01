@@ -104,4 +104,34 @@ py main.py
 py benchmark.py
 ```
 
-Use `python` instead of `py` if that is the Python launcher configured on your computer.
+Use `python` instead of `py` if that is the Python launcher configured on your computer.\
+
+## Ordered follow-up work
+
+The tasks below are review and improvement suggestions for the Slant Puzzle Review 1 implementation. Work in the order shown because the solvers, GUI and tests depend on the shared model and constraints. Use the suggested commit subjects only after making and testing the corresponding change. Do not create commits for unchanged files or verification-only work.
+
+### Nishanth SJ
+
+1. **R1 / board model and graph**. Review `Puzzle` dimensions, clue validation, cell-to-vertex mapping and the graph's disjoint-set/cycle operations. Add regression cases for both diagonal orientations, invalid cell indices and graph connectivity. Run `py -m unittest discover -s tests -p "test_model.py" -v`. Suggested subject: “Strengthen Slant board and graph tests”.
+2. **R1 / clue and cycle constraints**. Extend `test_constraints.py` to cover clue-degree overflow, clues that can no longer be reached by any remaining cell, and assignments that create a closed loop. Check that valid partial boards are not rejected. Run `py -m unittest discover -s tests -p "test_constraints.py" -v`. Suggested subject: “Test partial clue bounds and cycle detection”.
+3. **R1 / shared-solver verification**. After Backtracking and Branch and Bound are integrated, run both solvers against the same valid and unsatisfiable fixtures. Confirm that both use the shared validation functions and that a returned solution satisfies every clue without a loop. Run `py -m unittest discover -s tests -v`. Suggested subject: “Verify shared constraints across both Slant solvers”.
+
+### Dharani N
+
+1. **R1 / solver result and state-space tree**. Review the common `SolverResult` fields and the state-space node information. Add tests for parent IDs, depth, decision index, orientation, node status and safe trace truncation. Run `py -m unittest discover -s tests -p "test_state_space_tree.py" -v`. Suggested subject: “Test state-space parent, depth and trace limits”.
+2. **R1 / Backtracking trace**. Make sure each recursive decision is represented with the correct `expanded`, `pruned` or `solution` status and a useful reason when a branch is rejected. Verify that failed branches restore the assignment before the next choice. Run `py -m unittest discover -s tests -p "test_backtracking.py" -v`. Suggested subject: “Connect Backtracking decisions to the search trace”.
+3. **R1 / solution and failure regressions**. Test a solvable puzzle and an unsatisfiable puzzle. For every returned solution, check it with `is_complete_solution`; also check that explored/pruned counts and the trace are consistent with the result. Run `py -m unittest discover -s tests -p "test_backtracking.py" -v` and `py -m unittest discover -s tests -p "test_state_space_tree.py" -v`. Suggested subject: “Verify Backtracking success and failure cases”.
+
+### Jayaprathanya RG
+
+1. **R1 / admissible lower bound**. Review `slash_lower_bound` and add small-board tests showing that the bound never exceeds the minimum slash count of any valid completion, while also including slashes already forced by the current assignments. Run `py -m unittest discover -s tests -p "test_bounds.py" -v`. Suggested subject: “Verify the admissible slash-count lower bound”.
+2. **R1 / Branch and Bound search**. Check best-first queue ordering, incumbent updates and bound-based pruning. Add regressions for a valid optimal result, an unsatisfiable puzzle and a branch whose lower bound cannot improve the incumbent. Run `py -m unittest discover -s tests -p "test_branch_bound.py" -v`. Suggested subject: “Test Branch and Bound incumbent and pruning”.
+3. **R1 / optimality cross-check**. On small fixtures, compare the returned objective with an independent exhaustive check, and verify that the reported objective equals the number of `/` diagonals in the returned solution. Keep the distinction clear: minimising `/` diagonals is the Branch and Bound demonstration objective, not an additional Slant puzzle rule. Run `py -m unittest discover -s tests -v`. Suggested subject: “Cross-check Branch and Bound objective values”.
+
+### Tatsam Kumar
+
+1. **R1 / puzzle input and examples**. Review JSON loading and saving, and check that the supplied example loads into the expected clue grid. Add focused checks for malformed or invalid puzzle input where appropriate. Run `py -m py_compile puzzle_io.py` and load `examples/slant_3x3.json` from the project root. Suggested subject: “Verify Slant JSON input and sample puzzle”.
+2. **R1 / Play Mode and Algorithm Lab**. Check that Play Mode remains manual: a cell cycles through blank, `\\` and `/`, Undo and Reset affect the player's board, and Check Solution validates the completed board. Separately check that Algorithm Lab can run both solvers and display their results and search traces. Launch with `py main.py`. Suggested subject: “Verify manual Play Mode and solver lab integration”.
+3. **R1 / launcher, benchmark and final integration**. Check the launcher and benchmark against the integrated modules. Confirm that both solvers return valid solutions for the sample puzzle and that the benchmark reports explored/pruned counts and elapsed time. Run `py -m unittest discover -s tests -v` and `py benchmark.py`; launch `py main.py` for a manual GUI check. Suggested subject: “Verify the integrated Slant application and benchmark”.
+
+For every contribution, keep the actual branch or pull-request link, the files changed, the test command and its result, peer-review feedback, and a brief explanation of the implementation. Each member should be able to explain their own code and how it connects to the rest of the project. The supplied package covers Review 1; add later-review algorithm plans only when those requirements and module assignments are confirmed.
