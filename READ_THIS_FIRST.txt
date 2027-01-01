@@ -1,0 +1,20 @@
+Tatsam Kumar / CB.SC.U4CSE25061
+30 Dec 2026 / 15:00 IST
+
+TASK
+Create JSON puzzle loading and the supplied 3x3 review example.
+
+FILES TO COPY TO THE MATCHING PATHS IN THE PROJECT ROOT
+puzzle_io.py; examples/slant_3x3.json; examples/README.txt
+
+CHECK COMMAND
+python -m py_compile puzzle_io.py
+
+STAGING COMMAND
+git add -- puzzle_io.py examples/slant_3x3.json examples/README.txt
+
+COMMIT MESSAGE SUGGESTION
+Add JSON puzzle input and the 3x3 review example
+
+IMPORTANT
+Copy only source/test/documentation files listed for this date. READ_THIS_FIRST.txt is an instruction file; do not copy it into the repository. If this is a verification-only day, do not create an empty commit.
